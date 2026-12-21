@@ -19,6 +19,35 @@
             --project-detail-bg: #2a384b;
             --button-hover: #0097a7;
             --success: #22c55e;
+            --border-color: rgba(148, 163, 184, 0.28);
+            --control-bg: #263449;
+        }
+
+        /* Three complete color palettes */
+        body[data-theme="light"] {
+            --bg: #f4f7fb;
+            --sidebar-bg: #ffffff;
+            --accent: #087f9b;
+            --text-light: #172337;
+            --text-muted: #5e6b7d;
+            --card-shadow: rgba(15, 23, 42, 0.10);
+            --project-detail-bg: #e7eef5;
+            --button-hover: #06677e;
+            --border-color: #d7e0e9;
+            --control-bg: #eef3f8;
+        }
+
+        body[data-theme="grey"] {
+            --bg: #292d32;
+            --sidebar-bg: #373d44;
+            --accent: #c3cbd3;
+            --text-light: #f0f2f4;
+            --text-muted: #c0c7ce;
+            --card-shadow: rgba(0,0,0,0.24);
+            --project-detail-bg: #464d55;
+            --button-hover: #aab4bd;
+            --border-color: #59616a;
+            --control-bg: #454c54;
         }
 
         * {
@@ -39,6 +68,7 @@
             min-height: 100vh;
             line-height: 1.6;
             overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
         /* =========================
@@ -120,6 +150,43 @@
             color: var(--bg);
             transform: translateX(5px);
             box-shadow: 0 4px 10px rgba(0, 188, 212, 0.4);
+        }
+
+        /* =========================
+           THEME SELECTOR
+        ========================== */
+
+        .theme-control {
+            width: 100%;
+            margin-top: auto;
+            padding-top: 1.5rem;
+        }
+
+        .theme-control label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-align: center;
+            text-transform: uppercase;
+            margin-bottom: 0.55rem;
+        }
+
+        .theme-select {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background: var(--control-bg);
+            color: var(--text-light);
+            font: inherit;
+            cursor: pointer;
+            outline-offset: 3px;
+        }
+
+        .theme-select:focus-visible {
+            outline: 2px solid var(--accent);
         }
 
         /* =========================
@@ -564,6 +631,20 @@
                 padding: 0.55rem 0.7rem;
                 font-size: 0.82rem;
             }
+            .theme-control {
+                width: auto;
+                min-width: 130px;
+                margin: 0 0 0 0.75rem;
+                padding: 0;
+            }
+            .theme-control label {
+                font-size: 0.68rem;
+                margin-bottom: 0.25rem;
+            }
+            .theme-select {
+                padding: 0.55rem;
+                font-size: 0.82rem;
+            }
             .main {
                 padding: 1.5rem 0.8rem;
             }
@@ -608,6 +689,11 @@
             .sidebar nav a {
                 width: 45%;
             }
+            .theme-control {
+                width: 100%;
+                margin: 0.85rem 0 0;
+                max-width: 260px;
+            }
             .hero-name {
                 font-size: 1.5rem;
             }
@@ -629,9 +715,17 @@
                 font-size: 1rem;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
-<body id="portfolio-body">
+<body id="portfolio-body" data-theme="dark">
 
 <!-- =========================
      SIDEBAR
@@ -649,6 +743,15 @@
         <a href="#resume">Resume</a>
         <a href="#contact">Contact</a>
     </nav>
+
+    <div class="theme-control">
+        <label for="themeSelect">Appearance</label>
+        <select id="themeSelect" class="theme-select" aria-label="Choose color theme">
+            <option value="light">Light mode</option>
+            <option value="dark" selected>Dark mode</option>
+            <option value="grey">Grey mode</option>
+        </select>
+    </div>
 </div>
 
 <div class="main">
@@ -739,9 +842,7 @@
             <div class="hero-card">
                 <div class="hero-card-front">
                     <h3>Web Apps</h3>
-                    <p>Business Applications</p>
-                </div>
-                <div class="hero-card-back">
+                    <p>Busi…17 tokens truncated…ass="hero-card-back">
                     <h3>Full Workflow</h3>
                     <p>Frontend + Backend</p>
                 </div>
@@ -1002,7 +1103,7 @@
     <section id="resume">
         <h2>Resume</h2>
         <div class="resume-download-buttons">
-            <a href="https://drive.google.com/file/d/193gyrRHYt46UxRa-VDKIg70doUAoBYPn/view?usp=sharing" class="download-btn" target="_blank" rel="noopener noreferrer">
+            <a href="https://drive.google.com/file/d/1l4q6kEzC_jB0qh0OO73caPZxD8X_FYGe/view?usp=sharing" class="download-btn" target="_blank" rel="noopener noreferrer">
                 Download Resume
             </a>
             <button id="generatePdfBtn" class="download-btn" type="button">
@@ -1131,12 +1232,42 @@
 </div>
 
 <!-- =========================
-     PRINT / PDF
+     THEME + PRINT BEHAVIOR
 ========================== -->
 <script>
-document.getElementById('generatePdfBtn').addEventListener('click', function () {
-    window.print();
-});
+(function () {
+    const body = document.getElementById('portfolio-body');
+    const themeSelect = document.getElementById('themeSelect');
+    const storageKey = 'himanshu-portfolio-theme';
+    const validThemes = ['light', 'dark', 'grey'];
+
+    function applyTheme(theme) {
+        const selectedTheme = validThemes.includes(theme) ? theme : 'dark';
+        body.dataset.theme = selectedTheme;
+        themeSelect.value = selectedTheme;
+        try {
+            localStorage.setItem(storageKey, selectedTheme);
+        } catch (error) {
+            // Theme still works for the current visit if storage is unavailable.
+        }
+    }
+
+    let savedTheme = 'dark';
+    try {
+        savedTheme = localStorage.getItem(storageKey) || 'dark';
+    } catch (error) {
+        // Use the default dark theme when browser storage is unavailable.
+    }
+
+    applyTheme(savedTheme);
+    themeSelect.addEventListener('change', function () {
+        applyTheme(themeSelect.value);
+    });
+
+    document.getElementById('generatePdfBtn').addEventListener('click', function () {
+        window.print();
+    });
+})();
 </script>
 
 <style>
@@ -1158,6 +1289,17 @@ document.getElementById('generatePdfBtn').addEventListener('click', function () 
     section {
         max-width: none;
         page-break-inside: avoid;
+    }
+    .resume-section {
+        background: #fff;
+        color: #111;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+    .resume-item h4,
+    .resume-section p,
+    .resume-item li {
+        color: #111;
     }
 }
 </style>
