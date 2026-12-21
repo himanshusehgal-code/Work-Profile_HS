@@ -152,36 +152,50 @@
         }
 
         .theme-control {
-            width: 100%;
-            margin-top: auto;
-            padding-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.45rem;
+            max-width: 950px;
+            margin: 0 auto 1.25rem;
         }
 
-        .theme-control label {
-            display: block;
-            color: var(--text-muted);
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-align: center;
-            text-transform: uppercase;
-            margin-bottom: 0.55rem;
-        }
-
-        .theme-select {
-            width: 100%;
-            padding: 0.75rem 0.9rem;
+        .theme-button {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             border: 1px solid var(--border-color);
-            border-radius: 9px;
-            background: var(--control-bg);
-            color: var(--text-light);
-            font: inherit;
+            border-radius: 12px;
+            background: var(--sidebar-bg);
+            color: var(--text-muted);
             cursor: pointer;
+            box-shadow: 0 3px 10px var(--card-shadow);
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .theme-button:hover {
+            transform: translateY(-2px);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .theme-button[aria-pressed="true"] {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg);
+        }
+
+        .theme-button:focus-visible {
+            outline: 2px solid var(--accent);
             outline-offset: 3px;
         }
 
-        .theme-select:focus-visible {
-            outline: 2px solid var(--accent);
+        .theme-button svg {
+            width: 19px;
+            height: 19px;
+            display: block;
         }
 
         /* =========================
@@ -594,6 +608,10 @@
         }
 
         @media (max-width: 768px) {
+            .theme-control {
+                max-width: 100%;
+                margin: 0 0 1rem;
+            }
             body {
                 flex-direction: column;
             }
@@ -624,20 +642,6 @@
             .sidebar nav a {
                 margin: 0.25rem;
                 padding: 0.55rem 0.7rem;
-                font-size: 0.82rem;
-            }
-            .theme-control {
-                width: auto;
-                min-width: 130px;
-                margin: 0 0 0 0.75rem;
-                padding: 0;
-            }
-            .theme-control label {
-                font-size: 0.68rem;
-                margin-bottom: 0.25rem;
-            }
-            .theme-select {
-                padding: 0.55rem;
                 font-size: 0.82rem;
             }
             .main {
@@ -685,9 +689,8 @@
                 width: 45%;
             }
             .theme-control {
-                width: 100%;
-                margin: 0.85rem 0 0;
-                max-width: 260px;
+                justify-content: center;
+                margin-bottom: 1rem;
             }
             .hero-name {
                 font-size: 1.5rem;
@@ -712,7 +715,7 @@
         }
     </style>
 </head>
-<body id="portfolio-body" data-theme="dark">
+<body id="portfolio-body" data-theme="light">
 
 <!-- =========================
      SIDEBAR
@@ -731,17 +734,28 @@
         <a href="#contact">Contact</a>
     </nav>
 
-    <div class="theme-control">
-        <label for="themeSelect">Appearance</label>
-        <select id="themeSelect" class="theme-select" aria-label="Choose color theme">
-            <option value="light">Light mode</option>
-            <option value="dark">Dark mode</option>
-            <option value="grey">Grey mode</option>
-        </select>
-    </div>
 </div>
 
 <div class="main">
+    <div class="theme-control" role="group" aria-label="Choose color theme">
+        <button class="theme-button" type="button" data-theme-choice="light" aria-label="Light mode" title="Light mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+            </svg>
+        </button>
+        <button class="theme-button" type="button" data-theme-choice="dark" aria-label="Dark mode" title="Dark mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path>
+            </svg>
+        </button>
+        <button class="theme-button" type="button" data-theme-choice="grey" aria-label="Grey mode" title="Grey mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"></path>
+            </svg>
+        </button>
+    </div>
 
     <!-- =========================
          HERO
@@ -1226,14 +1240,19 @@
 <script>
 (function () {
     const body = document.getElementById('portfolio-body');
-    const themeSelect = document.getElementById('themeSelect');
-    const storageKey = 'himanshu-portfolio-theme';
+    const themeButtons = document.querySelectorAll('[data-theme-choice]');
+    const storageKey = 'himanshu-portfolio-theme-v2';
     const validThemes = ['light', 'dark', 'grey'];
 
     function applyTheme(theme) {
-        const selectedTheme = validThemes.includes(theme) ? theme : 'dark';
+        const selectedTheme = validThemes.includes(theme) ? theme : 'light';
         body.dataset.theme = selectedTheme;
-        themeSelect.value = selectedTheme;
+
+        themeButtons.forEach(function (button) {
+            const isSelected = button.dataset.themeChoice === selectedTheme;
+            button.setAttribute('aria-pressed', String(isSelected));
+        });
+
         try {
             localStorage.setItem(storageKey, selectedTheme);
         } catch (error) {
@@ -1241,16 +1260,19 @@
         }
     }
 
-    let savedTheme = 'dark';
+    let savedTheme = 'light';
     try {
-        savedTheme = localStorage.getItem(storageKey) || 'dark';
+        savedTheme = localStorage.getItem(storageKey) || 'light';
     } catch (error) {
-        // Use the default dark theme when browser storage is unavailable.
+        // Use Light mode when browser storage is unavailable.
     }
 
     applyTheme(savedTheme);
-    themeSelect.addEventListener('change', function () {
-        applyTheme(themeSelect.value);
+
+    themeButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            applyTheme(button.dataset.themeChoice);
+        });
     });
 
     document.getElementById('generatePdfBtn').addEventListener('click', function () {
